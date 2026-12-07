@@ -1,5 +1,5 @@
-use gpui_adaptive::prim::column;
-use gpui_adaptive::{ActiveColors as _, Command};
+use fiber::prim::column;
+use fiber::{ActiveColors as _, ActivePalette as _, Command};
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;
@@ -33,11 +33,12 @@ pub fn render(ui: &Rc<Ui>, narrow: bool, dock: Option<AnyElement>, cx: &mut App)
         (channel.is_some(), waiting)
     };
 
+    let palette = cx.palette();
     let mut pane = column()
         .id("conversation")
         .size_full()
         .min_w_0()
-        .bg(cx.colors().surface)
+        .when(narrow, |pane| pane.bg(palette.surface))
         .child(frame_log::timed("header", header(ui, narrow, cx)));
 
     if !has_channel {
@@ -80,7 +81,7 @@ pub fn render(ui: &Rc<Ui>, narrow: bool, dock: Option<AnyElement>, cx: &mut App)
                 .flex()
                 .items_center()
                 .justify_center()
-                .child(gpui_adaptive::Busy::new("loading")),
+                .child(fiber::Busy::new("loading")),
         );
     } else {
         pane = pane.child(frame_log::timed("feed", feed(ui, cx)));

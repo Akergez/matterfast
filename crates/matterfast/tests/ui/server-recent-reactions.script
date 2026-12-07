@@ -6,35 +6,35 @@
 # table joins it. The row is read from the preference the server keeps, so
 # the browser and the phone offer the same.
 wait:5000
-click:160,58
+click:40,199
 wait:600
-move:60,177
+move:180,186
 wait:300
-click:71,177
+click:180,186
 wait:2500
 expect:channel=General
 expect:quick-reactions=+1|-1|smile|tada|eyes|heart|rocket|white_check_mark
 # The sheet a long press opens has the row first.
-touch:start,500,759
+touch:start,600,720
 wait:1000
-touch:end,500,759
+touch:end,600,720
 wait:600
 expect:sheet=open
-click:644,112
+click:640,235
 wait:1500
 expect:sheet=closed
 expect:quick-reactions=rocket|+1|-1|smile|tada|eyes|heart|white_check_mark
-touch:start,500,759
+touch:start,600,720
 wait:1000
-touch:end,500,759
+touch:end,600,720
 wait:600
 # The search at the end of the row opens the whole table.
-click:701,112
+click:712,235
 wait:1000
 expect:dialog=open
 type:sunglasses
 wait:600
-click:472,185
+click:412,360
 wait:1500
 expect:dialog=closed
 expect:quick-reactions=sunglasses|rocket|+1|-1|smile|tada|eyes|heart

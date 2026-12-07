@@ -1,6 +1,6 @@
 //! Storage preferences for the bounded HTTP/media cache.
 
-use gpui_adaptive::{prim, ActiveColors as _, Command, FieldEvent, TextField, TextFieldState};
+use fiber::{prim, ActiveColors as _, Command, FieldEvent, TextField, TextFieldState};
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;
@@ -137,8 +137,8 @@ pub fn show(ui: &Rc<Ui>, cache: ResourceCache, cx: &mut App) {
             storage.measure(cx);
             storage
         });
-        let options = gpui_adaptive::SheetOptions { title: Some("Storage".into()), ..Default::default() };
-        gpui_adaptive::Sheet::open_with(view, options, window, cx);
+        let options = fiber::SheetOptions { title: Some("Storage".into()), ..Default::default() };
+        fiber::Sheet::open_with(view, options, window, cx);
     });
 }
 

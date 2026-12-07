@@ -1,8 +1,8 @@
-use gpui_adaptive::prim::{column, row};
-use gpui_adaptive::ActiveColors as _;
+use fiber::prim::{column, row};
+use fiber::ActiveColors as _;
 use std::rc::Rc;
 
-use gpui_adaptive::prim::Scrolls as _;
+use fiber::prim::Scrolls as _;
 use gpui_kit::prelude::*;
 use gpui_kit::{div, px, AnyElement, App, ElementId};
 

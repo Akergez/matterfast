@@ -1,5 +1,5 @@
-use gpui_adaptive::prim::{self, column, pressable, row, Scrolls as _};
-use gpui_adaptive::{ActiveColors as _, Avatar, Command, Popup};
+use fiber::prim::{self, column, pressable, row, Scrolls as _};
+use fiber::{ActiveColors as _, Avatar, Command, Popup};
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;

@@ -7,7 +7,7 @@ expect:session=yes
 swipe:200,400,-160
 wait:600
 expect:folder=all
-click:100,79
+click:100,158
 wait:1500
 expect:channel=Development
 expect:page=chat
@@ -29,7 +29,7 @@ wait:700
 expect:panel=hidden
 expect:page=list
 expect:composer=unsent draft
-click:100,79
+click:100,118
 wait:1200
 expect:page=chat
 expect:channel=Development

@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::rc::Rc;
 
-use gpui_adaptive::{FieldEvent, Purpose, TextFieldState};
+use fiber::{FieldEvent, Purpose, TextFieldState};
 use gpui_kit::{App, AppContext, Context, Entity, Subscription, Window};
 
 use super::row::Row;

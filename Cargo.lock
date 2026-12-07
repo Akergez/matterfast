@@ -2348,6 +2348,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "28dea519a9695b9977216879a3ebfddf92f1c08c05d984f8996aecd6ecdc811d"
 
 [[package]]
+name = "fiber"
+version = "0.7.1"
+source = "git+https://github.com/Akergez/gpui-mobile-components?tag=v0.7.1#742f81c2af64f6d1e80d0c028e387a0dbb51ce34"
+dependencies = [
+ "chrono",
+ "gpui-adaptive-colors",
+ "gpui-android-glue",
+ "gpui-kit",
+]
+
+[[package]]
 name = "filedescriptor"
 version = "0.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2935,17 +2946,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fdf242682df893b86f33a73828fb09ca4b2d3bb6cc95249707fc684d27484b91"
 dependencies = [
  "bitflags 2.13.1",
-]
-
-[[package]]
-name = "gpui-adaptive"
-version = "0.6.1"
-source = "git+https://github.com/Akergez/gpui-mobile-components?tag=v0.6.1#0675a45aa90815755c652235cded9241a22a6dc1"
-dependencies = [
- "chrono",
- "gpui-adaptive-colors",
- "gpui-android-glue",
- "gpui-kit",
 ]
 
 [[package]]
@@ -4951,7 +4951,7 @@ dependencies = [
 
 [[package]]
 name = "matterfast"
-version = "2.8.2"
+version = "2.9.0"
 dependencies = [
  "ashpd",
  "async-channel",
@@ -4960,8 +4960,8 @@ dependencies = [
  "cpal",
  "dirs 6.0.0",
  "embed-resource",
+ "fiber",
  "futures-util",
- "gpui-adaptive",
  "gpui-adaptive-colors",
  "gpui-android-glue",
  "gpui-kit",
@@ -4996,14 +4996,14 @@ dependencies = [
 
 [[package]]
 name = "matterfast-emoji"
-version = "2.8.2"
+version = "2.9.0"
 dependencies = [
  "emojis",
 ]
 
 [[package]]
 name = "matterfast-markdown"
-version = "2.8.2"
+version = "2.9.0"
 dependencies = [
  "matterfast-emoji",
  "pulldown-cmark",
@@ -5011,14 +5011,14 @@ dependencies = [
 
 [[package]]
 name = "matterfast-paths"
-version = "2.8.2"
+version = "2.9.0"
 dependencies = [
  "dirs 6.0.0",
 ]
 
 [[package]]
 name = "matterfast-testserver"
-version = "2.8.2"
+version = "2.9.0"
 dependencies = [
  "axum",
  "flate2",
@@ -5032,7 +5032,7 @@ dependencies = [
 
 [[package]]
 name = "matterfast-timefmt"
-version = "2.8.2"
+version = "2.9.0"
 dependencies = [
  "chrono",
  "mattermost-api",
@@ -5040,7 +5040,7 @@ dependencies = [
 
 [[package]]
 name = "mattermost-api"
-version = "2.8.2"
+version = "2.9.0"
 dependencies = [
  "futures-util",
  "rand 0.9.5",
@@ -5058,7 +5058,7 @@ dependencies = [
 
 [[package]]
 name = "mattermost-calls"
-version = "2.8.2"
+version = "2.9.0"
 dependencies = [
  "flate2",
  "futures-util",

@@ -6,24 +6,18 @@
 # gives every conversation back.
 wait:2500
 expect:folder=inbox
-pan:start,160,58,-220,0
-pan:end,160,58,0,0
-wait:300
 shot:single-header-folder-tabs
-click:135,58
+click:40,327
 wait:800
 expect:folder=Channels
 expect:chats=Design Crit|General|Releases
 # The first row of the folder is not the first row of everything.
-move:60,117
+move:180,126
 wait:300
-click:72,117
+click:180,126
 wait:1200
 expect:channel=Design Crit
-pan:start,160,58,220,0
-pan:end,160,58,0,0
-wait:300
-click:160,58
+click:40,199
 wait:800
 expect:folder=all
 expect:chats=Development|Design Crit|General|Releases|Lena Petrova|Mikk Tamm

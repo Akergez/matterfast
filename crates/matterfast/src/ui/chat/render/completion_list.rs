@@ -1,9 +1,9 @@
-use gpui_adaptive::prim::{column, row};
-use gpui_adaptive::ActiveColors as _;
+use fiber::prim::{column, row};
+use fiber::ActiveColors as _;
 use std::rc::Rc;
 
-use gpui_adaptive::prim::Scrolls as _;
-use gpui_adaptive::FieldKey;
+use fiber::prim::Scrolls as _;
+use fiber::FieldKey;
 use gpui_kit::prelude::*;
 use gpui_kit::{div, px, AnyElement, App, Window};
 
@@ -87,7 +87,7 @@ pub(crate) fn completion_list(ui: &Rc<Ui>, which: Composer, cx: &App) -> Option<
         // lands, as everywhere else, so the rows stay aligned. An emoji is
         // its own picture and gets none.
         if item.insert.starts_with('@') {
-            let avatar = gpui_adaptive::Avatar::new(("candidate-face", index), kit::initials(&item.primary))
+            let avatar = fiber::Avatar::new(("candidate-face", index), kit::initials(&item.primary))
                 .size(gpui_kit::rems(1.5));
             row = row.child(match &item.image {
                 Some(picture) => avatar.picture(picture.clone()),

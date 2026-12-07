@@ -13,7 +13,6 @@
 //! were dragged (`Widths`), and that is a wish the window's width overrules.
 
 mod actions;
-mod app_icon;
 mod choose_server;
 mod column_width;
 mod constants;

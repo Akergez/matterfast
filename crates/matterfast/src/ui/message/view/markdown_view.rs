@@ -1,5 +1,5 @@
-use gpui_adaptive::markdown::MarkdownExtensions;
-use gpui_adaptive::Markdown;
+use fiber::markdown::MarkdownExtensions;
+use fiber::Markdown;
 use gpui_kit::{ElementId, SharedString};
 
 use super::custom_emoji::CustomEmoji;

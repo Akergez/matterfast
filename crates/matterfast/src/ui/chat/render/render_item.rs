@@ -1,5 +1,4 @@
-use gpui_adaptive::Tone;
-use gpui_adaptive::ActiveColors as _;
+use fiber::{ActiveColors as _, Tone};
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;

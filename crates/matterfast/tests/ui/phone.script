@@ -30,9 +30,9 @@ expect:page=list
 swipe:200,400,-160
 wait:600
 # The second conversation of them all.
-move:200,145
+move:200,218
 wait:300
-click:200,145
+click:200,218
 wait:1200
 expect:channel=Design Crit
 expect:page=chat

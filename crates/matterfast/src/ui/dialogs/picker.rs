@@ -71,7 +71,7 @@ impl Picker {
                     .subtitle(subtitle)
                     .on_activate(move |cx| {
                         on_pick(id.clone(), cx);
-                        ui.with_window(cx, gpui_adaptive::Sheet::close);
+                        ui.with_window(cx, fiber::Sheet::close);
                     })
             })
             .collect();

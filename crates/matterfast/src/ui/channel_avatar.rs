@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use gpui_adaptive::prim::row;
+use fiber::prim::row;
 use gpui_kit::prelude::*;
 use gpui_kit::{hsla, px, AnyElement, App, Div, FontWeight, Hsla};
 use mattermost_api::models::Channel;

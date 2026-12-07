@@ -1,4 +1,4 @@
-use gpui_adaptive::{ChoiceOption, ChoiceState};
+use fiber::{ChoiceOption, ChoiceState};
 use gpui_kit::SharedString;
 
 /// A searchable list of names: themes, or font families.

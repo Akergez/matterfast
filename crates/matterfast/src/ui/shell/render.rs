@@ -1,6 +1,6 @@
-use gpui_adaptive::prim::{column, spinner};
-use gpui_adaptive::{ActiveColors as _, AppFrame, Notice, Sheet};
-use gpui_adaptive::keys::Escape;
+use fiber::keys::Escape;
+use fiber::prim::{column, spinner};
+use fiber::{AppFrame, Notice, Sheet};
 use gpui_kit::prelude::*;
 use gpui_kit::{div, px, Context, Focusable, Window};
 
@@ -18,7 +18,6 @@ use crate::ui::MenuAction;
 impl Render for Shell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         crate::ui::frame_log::begin();
-        let colors = cx.colors();
         let notice = self.notice.borrow_mut().take();
         if let Some(notice) = notice {
             Notice::new(notice).push(window, cx);
@@ -26,7 +25,7 @@ impl Render for Shell {
 
         // A phone's window: one page at a time, as the navigator lays it out.
         let phone_session = self.session().is_some()
-            && gpui_adaptive::Env::of(window, cx).width() == gpui_adaptive::WidthClass::Compact;
+            && fiber::Env::of(window, cx).width() == fiber::WidthClass::Compact;
         let phone_panel = phone_session && self.session().is_some_and(|ui| {
             ui.pages.panel(cx).is_some()
                 && !matches!(ui.right.mode(cx), crate::ui::rhs::PanelMode::Hidden)
@@ -87,8 +86,7 @@ impl Render for Shell {
                 })
             });
         }
-        let title_bar = (!phone_session).then(|| self.title_bar(window, cx));
-        let (bars_top, bars_bottom) = system_bars(window);
+        let (_, bars_bottom) = system_bars(window);
         let body = match &self.stage {
             Stage::Loading => div()
                 .size_full()
@@ -146,23 +144,17 @@ impl Render for Shell {
                     cx.stop_propagation();
                 }
             }))
-            // Under the status bar, in the title bar's colour so that the two
-            // read as one.
-            .child(div().flex_none().h(px(bars_top)).w_full().bg(colors.nav))
-            .when_some(title_bar, |shell, title| {
-                shell.child(crate::ui::frame_log::timed("title", title))
-            })
             .child(div().flex_1().min_h_0().w_full().child(body))
             .pb(px(bars_bottom))
             .when(crate::ui::frame_log::enabled(), |shell| {
                 shell.child(crate::ui::frame_log::end())
             });
-        // The shell draws its own title bar and keeps clear of the system's
-        // bars; the frame gives it the window's colours and the layers the
-        // design system's sheets and snackbars are drawn on.
-        AppFrame::new("Matterfast")
-            .under_status_bar(true)
-            .edge_to_edge(true)
-            .child(shell)
+        self.apply_header(
+            AppFrame::new("Matterfast")
+                .edge_to_edge(true)
+                .child(shell),
+            window,
+            cx,
+        )
     }
 }

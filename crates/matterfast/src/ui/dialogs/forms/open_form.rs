@@ -29,7 +29,7 @@ pub fn form(
             form
         });
         let fields = view.clone();
-        gpui_adaptive::Form::new(spec.title.clone(), view)
+        fiber::Form::new(spec.title.clone(), view)
             .commit(spec.ok.clone(), move |_, cx| {
                 let values = fields.read(cx).values(cx);
                 // The answer has to be known synchronously, and the

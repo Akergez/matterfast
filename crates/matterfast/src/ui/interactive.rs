@@ -5,14 +5,14 @@
 //! values to a callback; the caller POSTs them to
 //! `/api/v4/actions/dialogs/submit`.
 
-use gpui_adaptive::{
+use fiber::{
     ActiveColors as _, Choice, ChoiceOption, ChoiceState, Command, FieldEvent, Menu, Purpose,
     TextField, TextFieldState, Toggle, prim,
 };
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use gpui_adaptive::prim::Scrolls as _;
+use fiber::prim::Scrolls as _;
 use gpui_kit::prelude::*;
 use gpui_kit::{div, px, App, Context, Entity, Subscription, Window};
 use mattermost_api::models::dialog::{Dialog, DialogElement};
@@ -353,7 +353,7 @@ pub fn present(
         })
         .detach();
         let submit = view.clone();
-        gpui_adaptive::Form::new(title, view)
+        fiber::Form::new(title, view)
             .width(gpui_kit::rems(30.))
             .commit(submit_label, move |_, cx| {
                 // The fields say what is wrong with them; an unfit form

@@ -1,4 +1,4 @@
-use gpui_adaptive::ActiveColors as _;
+use fiber::ActiveColors as _;
 use gpui_kit::prelude::*;
 use gpui_kit::{div, AnyElement, App, FontWeight};
 

@@ -1,5 +1,5 @@
-use gpui_adaptive::prim::{self, column, row, Scrolls as _};
-use gpui_adaptive::{FieldEvent, Purpose, Sheet, SheetOptions, TextField, TextFieldState};
+use fiber::prim::{self, column, row, Scrolls as _};
+use fiber::{FieldEvent, Purpose, Sheet, SheetOptions, TextField, TextFieldState};
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;

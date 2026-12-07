@@ -1,5 +1,5 @@
-use gpui_adaptive::prim::testable;
-use gpui_adaptive::{ActiveColors as _, ActiveScale as _, Command, Menu};
+use fiber::prim::testable;
+use fiber::{ActiveColors as _, ActiveScale as _, Command, Menu};
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;
@@ -133,13 +133,13 @@ fn tinted(
 ) -> AnyElement {
     let scale = cx.scale();
     // Its own hover and press, in its colour: not a pressable's.
-    let button = gpui_adaptive::prim::row()
+    let button = fiber::prim::row()
         .id(id)
         .cursor_pointer()
         .h(scale.control)
         .px_3()
         .justify_center()
-        .rounded(scale.radius_control)
+        .rounded_full()
         .text_size(scale.small)
         .text_color(color)
         .bg(color.opacity(0.1))

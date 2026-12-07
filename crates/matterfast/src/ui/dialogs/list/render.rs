@@ -1,5 +1,5 @@
-use gpui_adaptive::prim::{self, Scrolls as _};
-use gpui_adaptive::{ActiveColors as _, Command, TextField};
+use fiber::prim::{self, Scrolls as _};
+use fiber::{ActiveColors as _, Command, TextField};
 use gpui_kit::prelude::*;
 use gpui_kit::{div, px, Context, ElementId, FontWeight, Window};
 

@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use gpui_adaptive::{Command, Menu};
+use fiber::{Command, Menu};
 use gpui_kit::{AnyElement, IntoElement};
 use mattermost_api::models::Post;
 

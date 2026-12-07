@@ -1,7 +1,7 @@
 //! The profile card, the way Mattermost shows it when you click a name.
 
-use gpui_adaptive::{Command, prim};
-use gpui_adaptive::ActiveColors as _;
+use fiber::{Command, prim};
+use fiber::ActiveColors as _;
 use std::rc::Rc;
 
 use chrono::Utc;
@@ -28,8 +28,8 @@ pub fn show(ui: &Rc<Ui>, user_id: &str, cx: &mut App) -> bool {
         // Read on every draw: presence and the picture both change while
         // the card is up.
         let drawn = cx.new(|_| crate::ui::dialogs::Drawn::new(move |_, cx| card(&card_ui, &user_id, cx)));
-        let options = gpui_adaptive::SheetOptions { width: Some(gpui_kit::rems(20.)), ..Default::default() };
-        gpui_adaptive::Sheet::open_with(drawn, options, window, cx);
+        let options = fiber::SheetOptions { width: Some(gpui_kit::rems(20.)), ..Default::default() };
+        fiber::Sheet::open_with(drawn, options, window, cx);
     });
     true
 }
@@ -152,7 +152,7 @@ fn card(ui: &Rc<Ui>, user_id: &str, cx: &App) -> gpui_kit::AnyElement {
                     .on_trigger({
                         let ui = ui.clone();
                         move |window, cx| {
-                            gpui_adaptive::Sheet::close(window, cx);
+                            fiber::Sheet::close(window, cx);
                             ui.dispatch(Action::OpenDirectMessage(id.clone()), cx);
                         }
                     })

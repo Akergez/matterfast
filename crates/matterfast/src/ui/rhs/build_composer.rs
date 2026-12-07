@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use gpui_adaptive::{FieldEvent, TextFieldState};
+use fiber::{FieldEvent, TextFieldState};
 use gpui_kit::{App, AppContext, Entity, Window};
 
 use crate::ui::Ui;

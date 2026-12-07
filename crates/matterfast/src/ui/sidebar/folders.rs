@@ -1,15 +1,15 @@
-use gpui_adaptive::prim::{row, SelectableSurface, Text};
-use gpui_adaptive::{Command, ItemActions};
 use std::rc::Rc;
 
-use gpui_kit::prelude::*;
-use gpui_kit::{rems, AnyElement, App, ElementId, SharedString, Window};
+use fiber::{Command, Folder, Folders, IconName, ItemActions};
+use gpui_kit::{App, SharedString};
 use mattermost_api::models::CategoryType;
 
 use super::row_action::RowAction;
+use super::switcher::switcher;
 use super::tab_swipe::turned;
 use crate::state::AppState;
-use crate::ui::{kit, Action, Ui};
+use crate::ui::kit::Lucide;
+use crate::ui::{Action, Ui};
 
 /// What a folder's tab has to show besides its name.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -68,116 +68,93 @@ pub(crate) fn turn(ui: &Rc<Ui>, step: i32, cx: &mut App) {
     }
 }
 
-/// The tabs over the list: the inbox first, every conversation second, then
-/// the server's sidebar categories in its order as folders. A row that is
-/// wider than the column scrolls sideways, as the same row does in Telegram.
-///
-/// The inbox is not a folder — it holds messages, not conversations — but it
-/// is what the column shows instead of them, and so it is chosen where they
-/// are.
-pub(super) fn folders(ui: &Rc<Ui>, st: &AppState, cx: &App) -> AnyElement {
+const KEY_INBOX: &str = "__inbox__";
+const KEY_ALL: &str = "__all__";
+
+fn icon_for_category(kind: &CategoryType) -> IconName {
+    match kind {
+        CategoryType::Favorites => IconName::Star,
+        CategoryType::DirectMessages => IconName::User,
+        CategoryType::Channels => IconName::Folder,
+        CategoryType::Custom | CategoryType::Managed | CategoryType::Other(_) => IconName::Folder,
+    }
+}
+
+/// Builds the design system's [`Folders`] intent for the current session:
+/// Inbox, All, and the server's sidebar categories in order. On desktop this
+/// renders as a vertical scrollable Material 3 rail on the left; on a phone
+/// [`Folders::strip`] renders the same flat list as horizontal filter chips.
+pub(crate) fn build_folders(ui: &Rc<Ui>, cx: &App) -> Folders {
+    let st = ui.state.borrow();
     let categories = st.folders();
     let inbox = ui.channels.showing_inbox();
-    let open = ui.channels.folder();
-    // A folder that is gone shows everything, and so "all" is what is open.
-    let open = open.filter(|id| categories.iter().any(|category| category.id == *id));
+    let open = ui
+        .channels
+        .folder()
+        .filter(|id| categories.iter().any(|category| category.id == *id));
 
-    let tab = |id: ElementId,
-               name: SharedString,
-               selected: bool,
-               waiting: Waiting,
-               activate: Box<dyn Fn(&mut Window, &mut App)>| {
-        let label = if selected {
-            Text::small(name).strong()
-        } else {
-            Text::small(name).muted()
-        };
-        let content = row()
-            .h(rems(1.625))
-            .px_2p5()
-            .gap_1p5()
-            .child(label)
-            .when(waiting.mentions > 0, |tab| {
-                tab.child(kit::mention_badge(waiting.mentions, false, cx))
-            })
-            .when(waiting.mentions == 0 && waiting.unread, |tab| {
-                tab.child(kit::unread_dot(cx))
-            });
-        SelectableSurface::new(id, content, activate)
-            .selected(selected)
-            .inline()
-    };
-    let folder = |id: ElementId, name: SharedString, folder: Option<String>, waiting: Waiting| {
-        let selected = !inbox && open == folder;
-        tab(
-            id,
-            name,
-            selected,
-            waiting,
-            Box::new(ui.run(move |ui, cx| ui.channels.set_folder(folder.clone(), cx))),
-        )
+    let selected: SharedString = if inbox {
+        KEY_INBOX.into()
+    } else if let Some(id) = open {
+        id.into()
+    } else {
+        KEY_ALL.into()
     };
 
-    // Pressing the active Inbox tab leaves it open.
-    let mut tabs = vec![
-        tab(
-            "folder-inbox".into(),
-            "Inbox".into(),
-            inbox,
-            Waiting {
-                mentions: st.inbox_waiting(),
-                unread: false,
-            },
-            Box::new(ui.run(|ui, cx| {
-                if !ui.channels.showing_inbox() {
-                    ui.dispatch(Action::OpenInbox, cx);
-                }
-            })),
+    let inbox_count = st.inbox_waiting().max(0) as usize;
+    let all_waiting = waiting(&st, st.chats());
+
+    let mut folders = Folders::new("folders", selected)
+        .strip_scroll(&ui.channels.tabs_scroll)
+        .header(switcher(ui, cx))
+        .folder(
+            Folder::new(KEY_INBOX, "Inbox")
+                .icon(Lucide::Inbox)
+                .count(inbox_count, true),
         )
-        .into_any_element(),
-        folder(
-            "folder-all".into(),
-            "All".into(),
-            None,
-            waiting(st, st.chats()),
-        )
-        .into_any_element(),
-    ];
+        .folder(
+            Folder::new(KEY_ALL, "All")
+                .icon(IconName::FolderOpen)
+                .count(all_waiting.mentions.max(0) as usize, false)
+                .unread(all_waiting.unread),
+        );
 
     for category in categories {
-        let id = ElementId::Name(format!("folder-{}", category.id).into());
-        let tab = folder(
-            id,
-            category.display_name.clone().into(),
-            Some(category.id.clone()),
-            waiting(st, st.channels_of(category)),
-        );
-        // Custom categories can be renamed and deleted; the built-in ones
-        // (Favourites, Channels, Direct Messages) cannot, and offering it
-        // would only produce a server error.
-        if category.r#type != CategoryType::Custom {
-            tabs.push(tab.into_any_element());
-            continue;
-        }
-        let ui = ui.clone();
-        let category_id = category.id.clone();
-        let (rename, delete) = (category_id.clone(), category_id);
-        let actions = ItemActions::new()
-            .title(category.display_name.clone())
-            .inline()
-            .command(
-                Command::new("rename-folder", "Rename…").on_trigger(ui.run(move |ui, cx| {
-                    ui.dispatch(Action::Row(rename.clone(), RowAction::RenameCategory), cx)
-                })),
-            )
-            .command(
-                Command::new("delete-folder", "Delete")
-                    .destructive()
-                    .on_trigger(ui.run(move |ui, cx| {
-                        ui.dispatch(Action::Row(delete.clone(), RowAction::DeleteCategory), cx)
+        let w = waiting(&st, st.channels_of(category));
+        let mut entry = Folder::new(category.id.clone(), category.display_name.clone())
+            .icon(icon_for_category(&category.r#type))
+            .count(w.mentions.max(0) as usize, false)
+            .unread(w.unread);
+        if category.r#type == CategoryType::Custom {
+            let category_id = category.id.clone();
+            let (rename, delete) = (category_id.clone(), category_id);
+            let actions = ItemActions::new()
+                .title(category.display_name.clone())
+                .command(
+                    Command::new("rename-folder", "Rename…").on_trigger(ui.run(move |ui, cx| {
+                        ui.dispatch(Action::Row(rename.clone(), RowAction::RenameCategory), cx)
                     })),
-            );
-        tabs.push(tab.actions(actions).into_any_element());
+                )
+                .command(
+                    Command::new("delete-folder", "Delete")
+                        .destructive()
+                        .on_trigger(ui.run(move |ui, cx| {
+                            ui.dispatch(Action::Row(delete.clone(), RowAction::DeleteCategory), cx)
+                        })),
+                );
+            entry = entry.actions(actions);
+        }
+        folders = folders.folder(entry);
     }
-    ui.channels.tabs_scroll.view("folders", tabs)
+
+    let select_ui = ui.clone();
+    folders.on_select(move |key, _, cx| match key.as_ref() {
+        KEY_INBOX => {
+            if !select_ui.channels.showing_inbox() {
+                select_ui.dispatch(Action::OpenInbox, cx);
+            }
+        }
+        KEY_ALL => select_ui.channels.set_folder(None, cx),
+        id => select_ui.channels.set_folder(Some(id.to_owned()), cx),
+    })
 }

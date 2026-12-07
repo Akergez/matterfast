@@ -9,7 +9,7 @@
 
 use std::rc::Rc;
 
-use gpui_adaptive::TextFieldState;
+use fiber::TextFieldState;
 use gpui_kit::{App, ClipboardItem, Entity, Window};
 
 use super::autocomplete::Composer;

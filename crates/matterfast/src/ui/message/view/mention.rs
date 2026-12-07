@@ -1,5 +1,5 @@
-use gpui_adaptive::ActiveColors as _;
-use gpui_adaptive::markdown::{
+use fiber::ActiveColors as _;
+use fiber::markdown::{
     markdown_ast, InlineElement, InlineRenderContext, MarkdownNode, MarkdownParseContext,
     MarkdownPlugin,
 };

@@ -1,4 +1,4 @@
-use gpui_adaptive::{FieldEvent, Purpose, TextFieldState};
+use fiber::{FieldEvent, Purpose, TextFieldState};
 use gpui_kit::{App, AppContext, Context, Subscription, Window};
 
 use super::field::Field;

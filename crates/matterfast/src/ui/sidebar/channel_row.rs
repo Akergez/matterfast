@@ -1,5 +1,5 @@
-use gpui_adaptive::prim::{column, row, SelectableSurface, Text};
-use gpui_adaptive::{ActiveColors as _, Command, ItemActions};
+use fiber::prim::{column, row, SelectableSurface, Text};
+use fiber::{ActiveColors as _, ActiveScale as _, Command, ItemActions};
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;
@@ -71,8 +71,9 @@ pub(crate) const INBOX_HEADING: Rems = rems(1.125);
 pub(crate) const INBOX_SAID: Rems = rems(1.);
 pub(crate) const INBOX_ANSWERS: Rems = rems(0.875);
 
-/// The face of a row of the inbox: as tall as the three lines beside it.
-pub(crate) const INBOX_FACE: Rems = rems(3.125);
+/// The face of a row of the inbox: matches the list avatar size so every
+/// entity in the inbox (DM, channel, or thread) shares one consistent circle.
+pub(crate) const INBOX_FACE: Rems = rems(2.5);
 /// A row of the inbox: its face, and room around it.
 pub(crate) const INBOX_ROW: Rems = rems(4.5);
 
@@ -84,6 +85,7 @@ pub(crate) fn channel_row(
     cx: &App,
 ) -> AnyElement {
     let colors = cx.colors();
+    let scale = cx.scale();
     let title = st.channel_title(channel);
     let unread = st.unread(&channel.id);
     let in_thread = matches!(ui.right.mode(cx), PanelMode::Thread(_));
@@ -95,7 +97,7 @@ pub(crate) fn channel_row(
         ui,
         channel,
         st,
-        f32::from(fit.face.to_pixels(gpui_adaptive::prim::rem_size(cx))),
+        f32::from(fit.face.to_pixels(fiber::prim::rem_size(cx))),
         cx,
     );
 
@@ -107,7 +109,7 @@ pub(crate) fn channel_row(
         .items_center()
         .child(
             if fit.among_threads || (unread.is_unread() && !unread.muted) {
-                Text::title(title).truncate().grow()
+                Text::body(title).strong().truncate().grow()
             } else {
                 Text::body(title).truncate().grow()
             },
@@ -133,12 +135,12 @@ pub(crate) fn channel_row(
         Some(author) => format!("{author}: {text}"),
         None => text,
     };
-    let line = row().flex_1().min_w_0().truncate().text_sm();
+    let line = row().flex_1().min_w_0().truncate().text_size(scale.small);
     let line = match preview(channel, st) {
         Preview::Draft(text) => line.text_color(quiet).child(
             row()
                 .gap_1()
-                .child(Text::small("Draft:").tone(gpui_adaptive::Tone::Danger))
+                .child(Text::small("Draft:").tone(fiber::Tone::Danger))
                 .child(text),
         ),
         Preview::Last { author, text } => line.text_color(quiet).child(said(author, text)),
@@ -170,14 +172,15 @@ pub(crate) fn channel_row(
     let content = row()
         .w_full()
         .h(fit.height - rems(0.125))
-        .px_2()
-        .gap_2p5()
+        .px(scale.space_m)
+        .gap(scale.space_m)
         .items_center()
         .child(face)
         .child(
             column()
                 .flex_1()
                 .min_w_0()
+                .gap(rems(0.125))
                 .child(heading)
                 .child(detail)
                 .when_some(fit.spare, |lines, spare| lines.child(column().h(spare))),

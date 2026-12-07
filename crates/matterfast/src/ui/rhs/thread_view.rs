@@ -1,5 +1,5 @@
-use gpui_adaptive::prim::{column, row};
-use gpui_adaptive::{ActiveColors as _, Command, TextField};
+use fiber::prim::{column, composer_dock};
+use fiber::{ActivePalette as _, ActiveScale as _, Busy, Command, TextField};
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;
@@ -20,42 +20,70 @@ pub(super) fn thread_view(ui: &Rc<Ui>, cx: &App) -> AnyElement {
             .flex()
             .items_center()
             .justify_center()
-            .text_color(cx.colors().muted)
-            .child("Loading thread…")
+            .child(Busy::new("thread-loading").label("Loading thread…"))
             .into_any_element();
     }
 
+    let scale = cx.scale();
     let list_state = panel.list.clone();
     let row_ui = ui.clone();
     let rows = list(list_state.clone(), move |index, _, cx| {
         let rows = row_ui.right.thread.borrow();
+        let palette = cx.palette();
+        let scale = cx.scale();
         match rows.get(index) {
             Some(ThreadRow::Divider(label)) => div()
-                .px_3()
-                .pt_2()
+                .px(scale.space_m)
+                .py(scale.space_xs)
                 .child(kit::labelled_rule(label.clone(), None, cx))
                 .into_any_element(),
             Some(ThreadRow::Post {
                 post,
                 grouped,
                 body,
-            }) => message::row(
-                &row_ui,
-                post,
-                body,
-                RowOptions {
-                    grouped: *grouped,
-                    // We are already in the thread.
-                    show_thread_footer: false,
-                    highlight: false,
-                },
-                cx,
-            ),
+            }) => {
+                let rendered = message::row(
+                    &row_ui,
+                    post,
+                    body,
+                    RowOptions {
+                        grouped: *grouped,
+                        // We are already in the thread.
+                        show_thread_footer: false,
+                        highlight: false,
+                    },
+                    cx,
+                );
+                // The root message anchors the thread in a subtle tonal card
+                // inset evenly from the pane's edges.
+                if index == 0 {
+                    div()
+                        .w_full()
+                        .px(scale.space_m)
+                        .pb(scale.space_xs)
+                        .child(
+                            div()
+                                .w_full()
+                                .p(scale.space_xs)
+                                .rounded(scale.radius_container)
+                                .bg(palette.surface_container)
+                                .child(rendered),
+                        )
+                        .into_any_element()
+                } else {
+                    div()
+                        .w_full()
+                        .px(scale.space_s)
+                        .when(!*grouped, |wrap| wrap.pt(scale.space_xs))
+                        .child(rendered)
+                        .into_any_element()
+                }
+            }
             None => div().into_any_element(),
         }
     })
     .size_full()
-    .py_3();
+    .py_2();
 
     let mut pane = column().flex_1().min_h_0().child(
         div()
@@ -63,7 +91,7 @@ pub(super) fn thread_view(ui: &Rc<Ui>, cx: &App) -> AnyElement {
             .flex_1()
             .min_h_0()
             .child(
-                gpui_adaptive::prim::list_scrollbar(div().size_full().child(rows), &list_state, cx),
+                fiber::prim::list_scrollbar(div().size_full().child(rows), &list_state, cx),
             )
             // Over the bottom of the replies, just above the box it answers.
             .when_some(completion_list(ui, Composer::Thread, cx), |replies, list| {
@@ -73,35 +101,40 @@ pub(super) fn thread_view(ui: &Rc<Ui>, cx: &App) -> AnyElement {
 
     if let Some(composer) = panel.composer.borrow().clone() {
         pane = pane.child(
-            row()
+            div()
                 .flex_none()
-                .gap_2()
-                .px_3()
-                .pt_1()
-                .pb_3()
-                .items_center()
+                .w_full()
+                .px(scale.space_m)
+                .pt(scale.space_xs)
+                .pb(scale.space_m)
                 .child(
-                    div().flex_1().min_w_0().child(
-                        TextField::new(&composer).on_key(completion_keys(ui, Composer::Thread)).on_paste({
-                            let ui = ui.clone();
-                            move |item, window, cx| {
-                                crate::ui::paste_link::pasted(
-                                    &ui,
-                                    Composer::Thread,
-                                    item,
-                                    window,
-                                    cx,
-                                )
-                            }
-                        }),
-                    ),
-                )
-                .child(
-                    Command::new("reply", "Reply  (Enter)")
-                        .icon(Lucide::SendHorizontal)
-                        .primary()
-                        .on_trigger(ui.run(|ui, cx| ui.right.submit(ui, cx)))
-                        .as_icon_button(),
+                    composer_dock(cx)
+                        .child(
+                            div().flex_1().min_w_0().child(
+                                TextField::new(&composer)
+                                    .borderless(true)
+                                    .on_key(completion_keys(ui, Composer::Thread))
+                                    .on_paste({
+                                        let ui = ui.clone();
+                                        move |item, window, cx| {
+                                            crate::ui::paste_link::pasted(
+                                                &ui,
+                                                Composer::Thread,
+                                                item,
+                                                window,
+                                                cx,
+                                            )
+                                        }
+                                    }),
+                            ),
+                        )
+                        .child(
+                            Command::new("reply", "Reply  (Enter)")
+                                .icon(Lucide::SendHorizontal)
+                                .primary()
+                                .on_trigger(ui.run(|ui, cx| ui.right.submit(ui, cx)))
+                                .as_icon_button(),
+                        ),
                 ),
         );
     }

@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use gpui_adaptive::{Ask, Command};
+use fiber::{Ask, Command};
 use gpui_kit::App;
 
 use super::callback::{run_later, Callback};

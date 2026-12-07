@@ -22,7 +22,7 @@ mod tab_swipe;
 pub(crate) use channel_row::{
     channel_row, Fit, INBOX_ANSWERS, INBOX_FACE, INBOX_HEADING, INBOX_ROW, INBOX_SAID,
 };
-pub(crate) use folders::turn;
+pub(crate) use folders::{build_folders, turn};
 pub use channel_sidebar::ChannelSidebar;
 pub use render::render;
 pub use row_action::RowAction;

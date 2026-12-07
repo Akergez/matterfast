@@ -1,4 +1,4 @@
-use gpui_adaptive::TextFieldState;
+use fiber::TextFieldState;
 use gpui_kit::Entity;
 
 /// A field as the form holds it while it is open.

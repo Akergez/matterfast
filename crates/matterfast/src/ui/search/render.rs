@@ -1,9 +1,9 @@
-use gpui_adaptive::prim::column;
+use fiber::prim::column;
 use std::rc::Rc;
 
-use gpui_adaptive::{FieldKey, TextField};
+use fiber::{FieldKey, TextField};
 use gpui_kit::prelude::*;
-use gpui_kit::{deferred, div, px, AnyElement, App, MouseButton, Window};
+use gpui_kit::{deferred, div, rems, AnyElement, App, MouseButton, Window};
 
 use super::hint_list::hint_list;
 use crate::ui::kit::Lucide;
@@ -21,16 +21,17 @@ pub fn render(ui: &Rc<Ui>, width: f32, window: &Window, cx: &mut App) -> AnyElem
     if search.focused.replace(focused) != focused && focused {
         ui.later(cx, |ui, cx| ui.search_box.changed(ui, cx));
     }
+    let rem = f32::from(fiber::prim::rem_size(cx)).max(1.0);
     column()
         .id("title-search")
         .relative()
         .flex_none()
-        .w(px(width))
+        .w(rems(width / rem))
         // The bar under it is what drags the window.
         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
         // The list has first refusal on these keys while a row of it is
         // chosen, and on the arrows whenever it is open.
-        .child(TextField::new(&input).icon(Lucide::Search).cleanable().on_key({
+        .child(TextField::new(&input).pill(true).icon(Lucide::Search).cleanable().on_key({
             let ui = ui.clone();
             move |key, _, cx| {
                 let search = &ui.search_box;

@@ -6,17 +6,17 @@
 wait:5000
 expect:session=yes
 expect:chats=Development|General|Lena Petrova
-click:160,58
+click:40,199
 wait:600
 expect:folder=all
-move:60,177
+move:180,186
 wait:300
-click:71,177
+click:180,186
 wait:2500
 expect:channel=General
-move:60,117
+move:180,126
 wait:300
-click:92,117
+click:180,126
 wait:2500
 expect:channel=Development
 quit

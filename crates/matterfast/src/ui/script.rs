@@ -67,7 +67,7 @@
 //! Coordinates are divided by `MATTERFAST_SCRIPT_SCALE`, so they can be read
 //! straight off a screenshot taken on a scaled display.
 
-use gpui_adaptive::ActiveColors as _;
+use fiber::ActiveColors as _;
 use std::collections::VecDeque;
 use std::time::Duration;
 
@@ -245,7 +245,7 @@ fn observe(what: &str, window: &mut Window, cx: &mut App) -> Option<String> {
                 Some(state.channel_title(channel))
             })
             .unwrap_or_default(),
-        "dialog" => if gpui_adaptive::Sheet::is_open(window, cx) { "open" } else { "closed" }.to_string(),
+        "dialog" => if fiber::Sheet::is_open(window, cx) { "open" } else { "closed" }.to_string(),
         "theme" => if cx.colors().dark { "dark" } else { "light" }.to_string(),
         "theme-name" => theme_name(cx),
         "category-offset" => ui.map(|ui| ui.channels.swipe_offset().round() as i32).unwrap_or(0).to_string(),
@@ -334,7 +334,7 @@ fn observe(what: &str, window: &mut Window, cx: &mut App) -> Option<String> {
         "quick-reactions" => ui
             .map(|ui| ui.state.borrow().quick_reactions().join("|"))
             .unwrap_or_default(),
-        "sheet" => if gpui_adaptive::Sheet::is_open(window, cx) { "open" } else { "closed" }.to_string(),
+        "sheet" => if fiber::Sheet::is_open(window, cx) { "open" } else { "closed" }.to_string(),
         // How far right of its place the page in front is moved by a
         // gesture of back; the window's width when the list is in front.
         "page-offset" => {
@@ -604,5 +604,5 @@ mod tests {
 
 /// The name of the theme worn, which a scenario checks after installing one.
 fn theme_name(cx: &App) -> String {
-    gpui_adaptive::theme::name(cx).to_string()
+    fiber::theme::name(cx).to_string()
 }

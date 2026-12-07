@@ -1,4 +1,4 @@
-use gpui_adaptive::prim::row;
+use fiber::prim::row;
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;

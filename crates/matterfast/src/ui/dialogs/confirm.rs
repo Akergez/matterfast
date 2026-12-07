@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use gpui_adaptive::{Command, Confirm};
+use fiber::{Command, Confirm};
 use gpui_kit::{App, SharedString};
 
 use super::callback::{run_later, Callback};

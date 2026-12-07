@@ -4,7 +4,7 @@
 //! [`crate::state`] — each function takes callbacks and hands back what the
 //! person chose, so the API calls stay in [`super`] with the client.
 
-use gpui_adaptive::{prim, ActiveColors as _, Avatar, Command};
+use fiber::{prim, ActiveColors as _, Avatar, Command};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -160,7 +160,7 @@ pub fn edit_profile(
             picture,
             on_avatar,
         });
-        gpui_adaptive::Form::new("Edit profile", editor)
+        fiber::Form::new("Edit profile", editor)
             .commit("Save", move |_, cx| {
                 let values: Vec<String> = form
                     .read(cx)
@@ -310,14 +310,14 @@ pub fn custom_status(
         // Nothing to clear until there is a status, so the command is not
         // offered.
         let clear = is_set.then(|| {
-            gpui_adaptive::Command::new("clear", "Clear status")
+            fiber::Command::new("clear", "Clear status")
                 .destructive()
                 .on_trigger(move |_, cx| {
                     let on_clear = on_clear.clone();
                     cx.defer(move |cx| on_clear(cx));
                 })
         });
-        let form_view = gpui_adaptive::Form::new("Set a status", editor).commit("Set status", move |_, cx| {
+        let form_view = fiber::Form::new("Set a status", editor).commit("Set status", move |_, cx| {
             let (values, duration) = {
                 let form = form.read(cx);
                 (form.values(cx), form.choice(2))

@@ -1,7 +1,7 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use gpui_adaptive::{prim::VerticalListState, TextFieldState};
+use fiber::{prim::VerticalListState, TextFieldState};
 use gpui_kit::{point, px, App, Entity, FollowMode, ListAlignment, ListState, ScrollHandle};
 
 use super::inbox::Inbox;

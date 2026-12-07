@@ -1,11 +1,11 @@
 //! A mentioned group: who is in it, which is what pressing the mention shows.
 
-use gpui_adaptive::prim::{column, row};
-use gpui_adaptive::ActiveColors as _;
+use fiber::prim::{column, row};
+use fiber::ActiveColors as _;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use gpui_adaptive::prim::Scrolls as _;
+use fiber::prim::Scrolls as _;
 use gpui_kit::prelude::*;
 use gpui_kit::{div, px, App, ElementId, FontWeight};
 use mattermost_api::models::{Group, User};
@@ -85,8 +85,8 @@ pub fn show(ui: &Rc<Ui>, group: Group, cx: &mut App) {
         let drawn = cx.new(|_| {
             crate::ui::dialogs::Drawn::new(move |_, cx| card(&card_ui, &group, &roster.borrow(), cx))
         });
-        let options = gpui_adaptive::SheetOptions { width: Some(gpui_kit::rems(21.25)), ..Default::default() };
-        gpui_adaptive::Sheet::open_with(drawn, options, window, cx);
+        let options = fiber::SheetOptions { width: Some(gpui_kit::rems(21.25)), ..Default::default() };
+        fiber::Sheet::open_with(drawn, options, window, cx);
     });
 }
 
@@ -163,7 +163,7 @@ fn card(ui: &Rc<Ui>, group: &Group, roster: &Roster, cx: &App) -> gpui_kit::AnyE
                         .on_click({
                             let ui = ui.clone();
                             move |_, window, cx| {
-                                gpui_adaptive::Sheet::close(window, cx);
+                                fiber::Sheet::close(window, cx);
                                 let id = id.clone();
                                 ui.later(cx, move |ui, cx| ui.show_profile(&id, cx));
                             }

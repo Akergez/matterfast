@@ -1,4 +1,4 @@
-use gpui_adaptive::markdown::{
+use fiber::markdown::{
     markdown_ast, InlineElement, InlineRenderContext, MarkdownNode, MarkdownParseContext,
     MarkdownPlugin,
 };

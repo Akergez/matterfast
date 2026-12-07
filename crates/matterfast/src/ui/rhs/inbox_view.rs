@@ -1,5 +1,5 @@
-use gpui_adaptive::prim::{column, row};
-use gpui_adaptive::Command;
+use fiber::prim::{column, row};
+use fiber::Command;
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;

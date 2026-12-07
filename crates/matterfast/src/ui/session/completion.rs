@@ -7,7 +7,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use gpui_adaptive::TextFieldState;
+use fiber::TextFieldState;
 use gpui_kit::{App, Entity};
 
 use super::ui::Ui;

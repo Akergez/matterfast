@@ -1,5 +1,4 @@
-use gpui_adaptive::prim::row;
-use gpui_adaptive::ActiveColors as _;
+use fiber::prim::row;
 use gpui_kit::prelude::*;
 use gpui_kit::{div, App, SharedString};
 
@@ -10,6 +9,7 @@ pub(super) fn banner(
     color: gpui_kit::Hsla,
     cx: &App,
 ) -> gpui_kit::Div {
+    let _ = cx;
     row()
         .flex_none()
         .w_full()
@@ -19,7 +19,5 @@ pub(super) fn banner(
         .items_center()
         .text_sm()
         .bg(color.opacity(0.14))
-        .border_b_1()
-        .border_color(cx.colors().border)
         .child(div().flex_1().min_w_0().child(text.into()))
 }

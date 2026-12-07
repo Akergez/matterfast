@@ -1,5 +1,5 @@
-use gpui_adaptive::prim::column;
-use gpui_adaptive::{ActiveColors as _, Command};
+use fiber::prim::column;
+use fiber::{ActiveColors as _, Command};
 use gpui_kit::prelude::*;
 use gpui_kit::{div, px, AnyElement, Context, FontWeight};
 

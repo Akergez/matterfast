@@ -1,9 +1,9 @@
-use gpui_adaptive::prim::{self, column};
-use gpui_adaptive::ActiveColors as _;
+use fiber::prim::{self, column};
+use fiber::{ActiveColors as _, ActivePalette as _, ActiveScale as _};
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;
-use gpui_kit::{px, AnyElement, App, FontWeight};
+use gpui_kit::{AnyElement, App, FontWeight};
 
 use super::inbox_row::InboxRow;
 use super::panel_mode::PanelMode;
@@ -17,6 +17,7 @@ use crate::ui::{message, Action, Ui};
 
 pub(super) fn inbox_row_view(ui: &Rc<Ui>, index: usize, row: &InboxRow, cx: &App) -> AnyElement {
     let colors = cx.colors();
+    let scale = cx.scale();
     let muted = colors.muted;
 
     // The three lines are set tight, each to a height of its own, so that
@@ -33,6 +34,7 @@ pub(super) fn inbox_row_view(ui: &Rc<Ui>, index: usize, row: &InboxRow, cx: &App
                 column()
                     .min_w_0()
                     .truncate()
+                    .text_size(scale.body)
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(row.channel.clone()),
             )
@@ -70,7 +72,7 @@ pub(super) fn inbox_row_view(ui: &Rc<Ui>, index: usize, row: &InboxRow, cx: &App
             .h(SAID)
             .line_height(SAID)
             .truncate()
-            .text_sm()
+            .text_size(scale.small)
             // The source is the primary identity; the preview is secondary.
             .text_color(muted)
             .child(row.preview.clone()),
@@ -116,19 +118,20 @@ pub(super) fn inbox_row_view(ui: &Rc<Ui>, index: usize, row: &InboxRow, cx: &App
         _ => false,
     };
     let target = row.target.clone();
+    let palette = cx.palette();
     prim::row()
         .id(("inbox-row", index))
         .w_full()
         .h(INBOX_ROW)
         .items_center()
-        .gap_2p5()
-        .px_2()
-        .rounded_md()
+        .gap(scale.space_m)
+        .px(scale.space_m)
+        .rounded(scale.radius_container)
         .cursor_pointer()
         .when(selected, |row| row.bg(colors.nav_selected))
         .when(!selected, |row| row.hover(|style| style.bg(colors.hover)))
         .child({
-            let size = f32::from(INBOX_FACE.to_pixels(gpui_adaptive::prim::rem_size(cx)));
+            let size = f32::from(INBOX_FACE.to_pixels(fiber::prim::rem_size(cx)));
             let channel_id = match &row.target {
                 Target::Thread { channel_id, .. }
                 | Target::Message { channel_id, .. }
@@ -136,14 +139,14 @@ pub(super) fn inbox_row_view(ui: &Rc<Ui>, index: usize, row: &InboxRow, cx: &App
             };
             let st = ui.state.borrow();
             let face = match st.channel(channel_id) {
-                Some(channel) => channel_avatar::avatar(ui, channel, &st, size * 0.8, cx),
-                None => channel_avatar::named(&row.channel, size * 0.8).into_any_element(),
+                Some(channel) => channel_avatar::avatar(ui, channel, &st, size, cx),
+                None => channel_avatar::named(&row.channel, size).into_any_element(),
             };
-            // Both faces fit inside the existing column: channel at the top
-            // left, author overlapping its lower right corner.
+            // Channel/DM avatar at the exact same size as every other inbox row,
+            // with the reply author tucked cleanly into the lower-right corner.
             column()
                 .relative()
-                .size(px(size))
+                .size(INBOX_FACE)
                 .flex_none()
                 .child(face)
                 .child(
@@ -156,9 +159,9 @@ pub(super) fn inbox_row_view(ui: &Rc<Ui>, index: usize, row: &InboxRow, cx: &App
                         .bg(if selected {
                             colors.nav_selected
                         } else {
-                            colors.nav
+                            palette.surface
                         })
-                        .child(kit::avatar(ui, &row.user_id, &row.author, size * 0.48)),
+                        .child(kit::avatar(ui, &row.user_id, &row.author, size * 0.45)),
                 )
         })
         .child(body)

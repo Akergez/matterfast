@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use gpui_adaptive::prim::{
+use fiber::prim::{
     HorizontalScroll, OffsetSpring, PanSample, VerticalListState, ViewportBounds,
 };
 use gpui_kit::{px, rems, App, Pixels, Rems, TouchPhase, Window};

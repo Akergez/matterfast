@@ -1,4 +1,4 @@
-use gpui_adaptive::Command;
+use fiber::Command;
 
 use crate::ui::kit::Lucide;
 

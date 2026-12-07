@@ -9,12 +9,12 @@
 # back is, then closes a dialog over the list and leaves the list in front.
 wait:2500
 expect:page=list
-click:175,22
+click:150,108
 wait:600
 expect:folder=all
-move:200,145
+move:200,218
 wait:300
-click:200,145
+click:200,218
 wait:1200
 expect:channel=Design Crit
 expect:page=chat

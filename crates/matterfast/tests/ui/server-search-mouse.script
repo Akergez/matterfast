@@ -5,22 +5,22 @@
 # click on `from:` writes it and lists people, and typing narrows that list —
 # to somebody the client has never met, whom only the server can name.
 wait:5000
-click:660,17
+click:1055,26
 wait:800
 expect:search-hints=from:|in:|before:|after:|on:|file:
 # The first row of the list, `from:`.
-move:600,79
+move:1000,86
 wait:300
-click:600,79
+click:1000,86
 wait:1000
 expect:search=from:
 expect:search-hints=Anton Ivanov|Lena Petrova|Mikk Tamm|Sara Okafor|Olga Belova
 type:mi
 wait:1000
 expect:search-hints=Mikk Tamm
-move:600,79
+move:1000,86
 wait:300
-click:600,79
+click:1000,86
 wait:800
 # The cursor is still in the box after a click on a row.
 type:staging

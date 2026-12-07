@@ -8,20 +8,20 @@
 wait:2500
 expect:channel=Development
 # The window opens on the inbox; the list of conversations is the next tab.
-move:155,58
+move:40,199
 wait:300
-click:160,58
+click:40,199
 wait:600
 expect:folder=all
 expect:chats=Development|Design Crit|General|Releases|Lena Petrova|Mikk Tamm
-move:60,237
+move:180,246
 wait:300
-click:72,237
+click:180,246
 wait:1200
 expect:channel=General
-move:80,357
+move:180,366
 wait:300
-click:92,357
+click:180,366
 wait:1200
 expect:channel=Lena Petrova
 quit

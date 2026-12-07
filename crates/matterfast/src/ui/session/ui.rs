@@ -81,6 +81,9 @@ pub struct Ui {
     /// when the pointer leaves, so a palette opened from the bar keeps the
     /// bar it hangs from.
     pub(crate) hovered_post: RefCell<Option<String>>,
+    /// When the feed last received a scroll event: while scrolling, hover
+    /// action bars and hover-driven redraws are skipped to keep frames fast.
+    pub(crate) last_scroll: Cell<Option<std::time::Instant>>,
     /// The mentions waiting across the team, as last counted for the window's
     /// title. The title bar shows the same number and is drawn on every
     /// frame, and counting is a walk over every channel.
@@ -126,6 +129,7 @@ impl Ui {
             stills_tried: RefCell::new(HashSet::new()),
             lightbox: RefCell::new(None),
             hovered_post: RefCell::new(None),
+            last_scroll: Cell::new(None),
             mentions: Cell::new(0),
             window,
             state,

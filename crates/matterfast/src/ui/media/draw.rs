@@ -1,5 +1,5 @@
-use gpui_adaptive::prim::{column, row, spinner};
-use gpui_adaptive::{ActiveColors as _, Command};
+use fiber::prim::{column, row, spinner};
+use fiber::{ActiveColors as _, Command};
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;
@@ -104,7 +104,7 @@ pub fn player(ui: &Rc<Ui>, index: usize, file: &FileInfo, cx: &App) -> AnyElemen
                 .items_center()
                 .justify_center()
                 .child(if stage == Stage::Loading {
-                    gpui_adaptive::Busy::new("loading").into_any_element()
+                    fiber::Busy::new("loading").into_any_element()
                 } else {
                     play().primary().as_icon_button().into_any_element()
                 }),

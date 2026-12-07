@@ -10,23 +10,23 @@ expect:session=yes
 key:ctrl-,
 wait:1200
 expect:dialog=open
-move:870,152
+move:816,174
 wait:300
-click:877,152
+click:816,174
 wait:800
 expect:theme-name=Adaptive Dark
 # Browse: the list is asked for, and the search box has the keyboard.
-click:862,305
+click:855,440
 wait:2000
 type:dusk
 wait:800
 # Install, on the only row.
-click:865,415
+click:855,580
 wait:2500
 # Done, then the dark theme list, where the new theme now is.
-click:876,305
+click:855,440
 wait:600
-click:780,253
+click:540,382
 wait:800
 type:dusk
 wait:600
@@ -35,9 +35,9 @@ wait:900
 expect:theme-name=Testserver Dusk
 # Removing the extension takes the theme off the window with it. The row is
 # a line lower than it was: what the install had to say is above the list.
-click:862,305
+click:855,440
 wait:800
-click:857,442
+click:855,590
 wait:2500
 expect:theme-name=Adaptive Dark
 key:escape

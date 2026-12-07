@@ -18,7 +18,7 @@
 use std::borrow::Cow;
 
 #[cfg(not(target_os = "android"))]
-use gpui_adaptive::theme::Theme;
+use fiber::theme::Theme;
 #[cfg(not(target_os = "android"))]
 use gpui_kit::font;
 use gpui_kit::App;

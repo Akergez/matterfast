@@ -1,13 +1,13 @@
-use gpui_adaptive::prim::{column, row, translated_layer};
-use gpui_adaptive::ActiveColors as _;
+use fiber::prim::{column, row, translated_layer, Text};
+use fiber::{ActivePalette as _, ActiveScale as _};
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;
-use gpui_kit::{px, AnyElement, App, ElementId, Window};
+use gpui_kit::{AnyElement, App, ElementId, SharedString, Window};
 
 use super::channel_row::{channel_row, Fit};
 use super::channel_sidebar::ROW_HEIGHT;
-use super::folders::folders;
+use super::folders::build_folders;
 use super::main_menu::main_menu;
 use super::switcher::switcher;
 use crate::ui::kit::{self, Lucide};
@@ -22,19 +22,46 @@ pub fn render(
     cx: &mut App,
 ) -> AnyElement {
     let st = ui.state.borrow();
-    let colors = cx.colors();
+    let palette = cx.palette();
+    let scale = cx.scale();
     let collapsed = ui.pages.collapsed.get();
     let searching = collapsed && ui.search_box.compact_expanded();
+    let heading: SharedString = if ui.channels.showing_inbox() {
+        "Inbox".into()
+    } else if let Some(id) = ui.channels.folder() {
+        st.folders()
+            .into_iter()
+            .find(|folder| folder.id == id)
+            .map(|folder| folder.display_name.clone().into())
+            .unwrap_or_else(|| "All".into())
+    } else {
+        "All".into()
+    };
+    let categories: Vec<String> = st
+        .folders()
+        .into_iter()
+        .map(|folder| folder.id.clone())
+        .collect();
+    let open = ui
+        .channels
+        .folder()
+        .and_then(|id| categories.iter().position(|folder| *folder == id));
+    let now = match (ui.channels.showing_inbox(), open) {
+        (true, _) => 0,
+        (false, None) => 1,
+        (false, Some(index)) => index + 2,
+    };
+    ui.channels.set_tab_order(now, categories.len() + 2);
+    drop(st);
+
     let header = row()
         .id("sidebar-header")
         .flex_none()
-        .h(px(48.))
-        .px_2()
-        .gap_1()
+        .h(scale.row)
+        .px(scale.space_m)
+        .gap(scale.space_xs)
         .items_center()
-        .border_b_1()
-        .border_color(colors.nav_border)
-        .child(switcher(ui, cx))
+        .when(collapsed, |bar| bar.child(switcher(ui, cx)))
         .child(if searching {
             column()
                 .flex_1()
@@ -47,7 +74,7 @@ pub fn render(
                 ))
                 .into_any_element()
         } else {
-            folders(ui, &st, cx)
+            Text::body(heading).strong().truncate().grow().into_any_element()
         })
         .child(if searching {
             kit::icon_button("close-search", Lucide::X, "Close search")
@@ -71,32 +98,18 @@ pub fn render(
         })
         .child(main_menu(ui));
 
-    let categories: Vec<String> = st
-        .folders()
-        .into_iter()
-        .map(|folder| folder.id.clone())
-        .collect();
-    let open = ui
-        .channels
-        .folder()
-        .and_then(|id| categories.iter().position(|folder| *folder == id));
-    let now = match (ui.channels.showing_inbox(), open) {
-        (true, _) => 0,
-        (false, None) => 1,
-        (false, Some(index)) => index + 2,
-    };
-    ui.channels.set_tab_order(now, categories.len() + 2);
-    drop(st);
+    let strip = (collapsed && !searching)
+        .then(|| build_folders(ui, cx).strip(window, cx))
+        .flatten();
 
     let pane = column()
         .size_full()
         // Rows on their way in from a side are not drawn past the column.
         .overflow_hidden()
-        .bg(colors.nav)
-        .text_color(colors.on_nav)
-        .border_r_1()
-        .border_color(colors.nav_border)
-        .child(header);
+        .when(collapsed, |pane| pane.bg(palette.surface))
+        .text_color(palette.on_surface)
+        .child(header)
+        .children(strip);
 
     let slide = ui.channels.advance(window);
     let current = page(ui, now, &categories, cx);
@@ -145,7 +158,7 @@ fn page(ui: &Rc<Ui>, index: usize, categories: &[String], cx: &mut App) -> AnyEl
     let (state, rows) = ui.channels.rows(
         folder.clone(),
         &st.chat_list(folder.as_deref()),
-        gpui_adaptive::prim::rem_size(cx),
+        fiber::prim::rem_size(cx),
     );
     drop(st);
     let last = rows.len().saturating_sub(1);

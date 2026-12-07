@@ -1,5 +1,5 @@
-use gpui_adaptive::prim::row;
-use gpui_adaptive::{ActiveColors as _, Command};
+use fiber::prim::row;
+use fiber::{ActiveColors as _, Command};
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;

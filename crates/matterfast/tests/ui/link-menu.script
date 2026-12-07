@@ -9,7 +9,7 @@ expect:link-menu=closed
 rclick:600,330
 wait:400
 expect:link-menu=closed
-rclick:460,357
+rclick:545,246
 wait:400
 expect:link-menu=open
 shot:link-menu

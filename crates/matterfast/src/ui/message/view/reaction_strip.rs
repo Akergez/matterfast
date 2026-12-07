@@ -1,5 +1,5 @@
-use gpui_adaptive::prim::row;
-use gpui_adaptive::ActiveColors as _;
+use fiber::prim::row;
+use fiber::ActiveColors as _;
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;
@@ -89,7 +89,7 @@ pub(super) fn reaction_strip(
                     let (ui, post_id, emoji) = &named;
                     let tooltip: SharedString =
                         who_reacted(&ui.state.borrow(), post_id, emoji).into();
-                    gpui_adaptive::prim::tooltip(tooltip)(window, cx)
+                    fiber::prim::tooltip(tooltip)(window, cx)
                 })
                 .on_click(ui.click(move |ui, cx| {
                     ui.dispatch(Action::ToggleReaction(post_id.clone(), toggle.clone()), cx)

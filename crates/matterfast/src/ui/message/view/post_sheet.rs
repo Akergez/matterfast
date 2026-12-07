@@ -9,8 +9,8 @@
 
 use std::rc::Rc;
 
-use gpui_adaptive::prim::{column, pressable, row, testable, Text};
-use gpui_adaptive::{ActiveScale as _, Handler, Sheet};
+use fiber::prim::{column, pressable, row, testable, Text};
+use fiber::{ActiveScale as _, Handler, Sheet};
 use gpui_kit::prelude::*;
 use gpui_kit::{
     canvas, App, Context, DispatchPhase, HitboxBehavior, LongPressEvent, Render, TouchPhase,
@@ -132,7 +132,7 @@ impl Render for PostSheet {
                 pressable(("quick", index), cx)
                     .justify_center()
                     .size(scale.target)
-                    .rounded(scale.radius_control)
+                    .rounded_full()
                     .text_size(scale.title)
                     .child(emoji::label(name))
                     .on_click(move |_, window, cx| pick(window, cx)),

@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
-use gpui_adaptive::prim::{pressable, row, tooltip};
-use gpui_adaptive::{ActiveColors as _, ActiveScale as _, Popup};
+use fiber::prim::{pressable, row, tooltip};
+use fiber::{ActiveColors as _, ActiveScale as _, Popup};
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App};
 use mattermost_api::models::Post;
@@ -46,7 +46,7 @@ pub(super) fn hover_actions(
                         pressable(("quick", index), cx)
                             .justify_center()
                             .size(cx.scale().target)
-                            .rounded(cx.scale().radius_control)
+                            .rounded_full()
                             .text_size(cx.scale().title)
                             .child(emoji::label(name))
                             .tooltip(tooltip(format!(":{name}:")))

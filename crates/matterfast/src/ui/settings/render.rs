@@ -1,4 +1,4 @@
-use gpui_adaptive::{Choice, Command, Fields, Segments, Setting, Text};
+use fiber::{Choice, Command, Fields, Segments, Setting, Text};
 use gpui_kit::prelude::*;
 use gpui_kit::{rems, Context, Entity, Window};
 

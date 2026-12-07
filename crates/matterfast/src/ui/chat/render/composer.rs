@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
-use gpui_adaptive::prim::row;
-use gpui_adaptive::{Command, Menu, TextField};
+use fiber::prim::composer_dock;
+use fiber::{ActiveScale as _, Command, Menu, TextField};
 use gpui_kit::prelude::*;
 use gpui_kit::{div, AnyElement, App};
 
@@ -32,48 +32,53 @@ pub(super) fn composer(ui: &Rc<Ui>, cx: &App) -> AnyElement {
             .on_trigger(ui.run(move |ui, cx| ui.chat.set_priority(value, cx)))
     });
 
-    row()
+    let scale = cx.scale();
+    div()
         .flex_none()
         .w_full()
-        .gap_2()
-        .px_3()
-        .pt_1()
-        .pb_3()
-        .items_center()
+        .px(scale.space_l)
+        .pt(scale.space_xs)
+        .pb(scale.space_m)
         .child(
-            kit::icon_button("attach", Lucide::Paperclip, "Attach a file")
-                .on_trigger(ui.run(|ui, cx| ui.dispatch(Action::PickAttachment, cx)))
-                .as_icon_button(),
-        )
-        .child(Menu::new(button).title("Message priority").commands(priorities))
-        .child(
-            kit::icon_button("schedule", Lucide::AlarmClock, "Send later")
-                .on_trigger(ui.run(|ui, cx| ui.dispatch(Action::ScheduleMessage, cx)))
-                .as_icon_button(),
-        )
-        .child(
-            div().flex_1().min_w_0().child(
-                TextField::new(&state).on_key(completion_keys(ui, Composer::Channel)).on_paste({
-                    let ui = ui.clone();
-                    move |item, window, cx| {
-                        paste_image(&ui, item, cx)
-                            || crate::ui::paste_link::pasted(
-                                &ui,
-                                Composer::Channel,
-                                item,
-                                window,
-                                cx,
-                            )
-                    }
-                }),
-            ),
-        )
-        .child(
-            Command::new("send", "Send  (Enter)")
-                .icon(Lucide::SendHorizontal)
-                .primary()
-                .on_trigger(ui.run(|ui, cx| ui.chat.submit(ui, cx)))
-                .as_icon_button(),
+            composer_dock(cx)
+                .child(
+                    kit::icon_button("attach", Lucide::Paperclip, "Attach a file")
+                        .on_trigger(ui.run(|ui, cx| ui.dispatch(Action::PickAttachment, cx)))
+                        .as_icon_button(),
+                )
+                .child(Menu::new(button).title("Message priority").commands(priorities))
+                .child(
+                    kit::icon_button("schedule", Lucide::AlarmClock, "Send later")
+                        .on_trigger(ui.run(|ui, cx| ui.dispatch(Action::ScheduleMessage, cx)))
+                        .as_icon_button(),
+                )
+                .child(
+                    div().flex_1().min_w_0().child(
+                        TextField::new(&state)
+                            .borderless(true)
+                            .on_key(completion_keys(ui, Composer::Channel))
+                            .on_paste({
+                                let ui = ui.clone();
+                                move |item, window, cx| {
+                                    paste_image(&ui, item, cx)
+                                        || crate::ui::paste_link::pasted(
+                                            &ui,
+                                            Composer::Channel,
+                                            item,
+                                            window,
+                                            cx,
+                                        )
+                                }
+                            }),
+                    ),
+                )
+                .child(
+                    Command::new("send", "Send  (Enter)")
+                        .icon(Lucide::SendHorizontal)
+                        .primary()
+                        .on_trigger(ui.run(|ui, cx| ui.chat.submit(ui, cx)))
+                        .as_icon_button(),
+                ),
         )
         .into_any_element()
 }

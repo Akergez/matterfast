@@ -1,5 +1,5 @@
-use gpui_adaptive::{ChoiceEvent, ChoiceState};
-use gpui_adaptive::theme::ThemeMode;
+use fiber::{ChoiceEvent, ChoiceState};
+use fiber::theme::ThemeMode;
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, SharedString, Window};
 use gpui_zed_themes::{Browser, BrowserEvent};

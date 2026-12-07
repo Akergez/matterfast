@@ -32,7 +32,7 @@ impl RightPanel {
         };
         if !same {
             self.inbox_list
-                .reset(fresh.rows(), None, gpui_adaptive::prim::rem_size(cx));
+                .reset(fresh.rows(), None, fiber::prim::rem_size(cx));
         }
         *self.inbox.borrow_mut() = fresh;
         match self.mode(cx) {

@@ -1,6 +1,6 @@
 use std::cell::{Cell, RefCell};
 
-use gpui_adaptive::{NavigatorState, Route};
+use fiber::{NavigatorState, Route};
 use gpui_kit::{App, AppContext as _, Entity};
 
 /// A place in the session: the list of conversations, the conversation, and

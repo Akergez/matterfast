@@ -1,7 +1,7 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use gpui_adaptive::TextFieldState;
+use fiber::TextFieldState;
 use gpui_kit::{px, Entity, FollowMode, ListAlignment, ListState};
 
 use crate::ui::autocomplete::Completions;

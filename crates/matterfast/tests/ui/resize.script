@@ -6,16 +6,17 @@
 # not thinner than a channel name, not so wide the conversation has no room.
 wait:2500
 expect:sidebar-width=auto
-# The list is 24% of 1320 wide, so its border is at 317.
-move:317,400
+# The rail is 80px wide, the list is 24% of 1320 (317px), and the resize handle
+# sits centred in the 8px gutter at x = 80 + 317 + 4 = 401.
+move:401,400
 wait:300
-drag:317,400,420,400
+drag:401,400,500,400
 wait:600
 expect:sidebar-width=420
-# The border is where it was put.
-move:420,400
+# The border is where it was put (80 + 420 + 4 = 504).
+move:504,400
 wait:300
-drag:420,400,260,400
+drag:504,400,340,400
 wait:600
 expect:sidebar-width=260
 quit

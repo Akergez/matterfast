@@ -6,8 +6,8 @@
 # replying, the "…" menu — come up in a sheet on a long press. A short tap
 # brings up nothing.
 wait:2500
-move:200,110
-click:200,110
+move:200,164
+click:200,164
 wait:1200
 expect:channel=Development
 expect:page=chat

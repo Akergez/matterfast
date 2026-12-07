@@ -1,6 +1,7 @@
-use gpui_adaptive::Command;
-use gpui_adaptive::prim::spinner;
+use fiber::{ActiveScale as _, Command};
+use fiber::prim::spinner;
 use std::rc::Rc;
+use std::time::Instant;
 
 use gpui_kit::prelude::*;
 use gpui_kit::{div, list, px, AnyElement, App};
@@ -15,6 +16,7 @@ pub(super) fn feed(ui: &Rc<Ui>, cx: &App) -> AnyElement {
     let chat = &ui.chat;
     let list_state = chat.list.clone();
     let row_ui = ui.clone();
+    let scale = cx.scale();
     let rows = list(list_state.clone(), move |index, _, cx| {
         let chat = &row_ui.chat;
         let items = chat.items.borrow();
@@ -30,6 +32,7 @@ pub(super) fn feed(ui: &Rc<Ui>, cx: &App) -> AnyElement {
         crate::ui::frame_log::timed("row", row)
     })
     .size_full()
+    .px(scale.space_s)
     .py_3();
 
     // A block that stops short of the present is away from the newest
@@ -40,14 +43,18 @@ pub(super) fn feed(ui: &Rc<Ui>, cx: &App) -> AnyElement {
             && list_state.max_offset_for_scrollbar().y > px(0.)
             && !list_state.is_scrolled_to_end().unwrap_or(false));
 
+    let scroll_ui = ui.clone();
     div()
         .id("feed")
         .relative()
         .flex_1()
         .min_h_0()
         .w_full()
+        .on_scroll_wheel(move |_, _, _| {
+            scroll_ui.last_scroll.set(Some(Instant::now()));
+        })
         .child(
-            gpui_adaptive::prim::list_scrollbar(div().size_full().child(rows), &list_state, cx),
+            fiber::prim::list_scrollbar(div().size_full().child(rows), &list_state, cx),
         )
         .when(chat.loading_older.get(), |feed| {
             feed.child(

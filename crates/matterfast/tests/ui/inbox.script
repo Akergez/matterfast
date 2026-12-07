@@ -10,47 +10,47 @@ wait:2500
 expect:folder=inbox
 expect:panel=hidden
 # The direct conversation with something unread in it, last in the demo.
-move:80,339
+move:180,348
 wait:300
-click:92,339
+click:180,348
 wait:1200
 expect:channel=Lena Petrova
 expect:folder=inbox
 # The followed thread, above it.
-move:150,267
+move:180,276
 wait:300
-click:150,267
+click:180,276
 wait:1500
 expect:panel=thread
 expect:channel=Development
 shot:inbox-thread
 # Choosing a conversation is choosing all of it: the thread is put away, even
 # when the conversation is the one the thread was in.
-move:80,123
+move:180,132
 wait:300
-click:92,123
+click:180,132
 wait:1200
 expect:panel=hidden
 expect:channel=Development
 shot:inbox-channel
-move:155,58
+move:40,199
 wait:300
-click:160,58
+click:40,199
 wait:800
 expect:folder=all
-move:80,58
+move:40,135
 wait:300
-click:88,58
+click:40,135
 wait:800
 expect:folder=inbox
 # Pressed while it is in front, the tab stays: it is not a switch.
-click:88,58
+click:40,135
 wait:600
 expect:folder=inbox
-click:1304,16
+click:1296,26
 wait:1000
 expect:folder=all
-click:1304,16
+click:1296,26
 wait:1000
 expect:folder=inbox
 quit

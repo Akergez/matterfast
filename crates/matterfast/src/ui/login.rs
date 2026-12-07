@@ -4,8 +4,8 @@
 //! comes back in the `Token` **response header** — the body is just the user.
 //! Single sign-on takes a different route entirely; see [`super::sso`].
 
-use gpui_adaptive::prim::{column, row, scroll_y, spinner};
-use gpui_adaptive::{
+use fiber::prim::{column, row, scroll_y, spinner};
+use fiber::{
     ActiveColors as _, Command, FieldEvent, Purpose, Text, TextField, TextFieldState, Toggle,
 };
 use std::rc::Rc;

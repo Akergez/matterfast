@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
-use gpui_adaptive::prim::{column, pressable, row, tooltip};
-use gpui_adaptive::{ActiveColors as _, ActiveScale as _, Command, Popup, Text};
+use fiber::prim::{column, pressable, row, tooltip};
+use fiber::{ActiveColors as _, ActiveScale as _, Command, Popup, Text};
 use gpui_kit::prelude::*;
 use gpui_kit::{div, px, AnyElement, App};
 
@@ -83,7 +83,7 @@ pub fn render(ui: &Rc<Ui>, cx: &App) -> Option<AnyElement> {
                     pressable(("call-reaction", index), cx)
                         .justify_center()
                         .size(scale.target)
-                        .rounded(scale.radius_control)
+                        .rounded_full()
                         .text_size(scale.title)
                         .child(glyph)
                         .tooltip(tooltip(format!(":{name}:")))

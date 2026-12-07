@@ -7,7 +7,7 @@
 //! from the link handler instead, kept by the window, and drawn over the rest
 //! of it the way the toolkit draws its own context menus.
 
-use gpui_adaptive::{Command, Menu};
+use fiber::{Command, Menu};
 use gpui_kit::{App, ClipboardItem, Pixels, Point, Window};
 
 use super::with_shell::with_shell;

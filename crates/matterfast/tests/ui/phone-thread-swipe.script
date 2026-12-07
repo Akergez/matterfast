@@ -7,16 +7,16 @@
 # finger over the conversation, comes back if rested and lifted short, and
 # goes off if drawn far, leaving the conversation where it was.
 wait:2500
-click:175,22
+click:150,108
 wait:600
 expect:folder=all
-click:200,85
+click:200,158
 wait:1500
 expect:channel=Development
 expect:page=chat
 expect:panel=hidden
 # "2 replies" under Anton's message.
-click:140,333
+click:135,200
 wait:1500
 expect:panel=thread
 expect:page-offset=0

@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
-use gpui_adaptive::prim::{column, touch_pan};
-use gpui_adaptive::{Env, Navigator, Sheet, WidthClass};
+use fiber::prim::{column, touch_pan};
+use fiber::{Env, Navigator, Sheet, WidthClass};
 use gpui_kit::prelude::*;
 use gpui_kit::{px, AnyElement, App, Window};
 
@@ -55,7 +55,8 @@ pub(super) fn session(
         )
     };
 
-    let mut panes = column().relative().size_full().min_h_0().child(resizable);
+    let with_folders = crate::ui::sidebar::build_folders(ui, cx).content(resizable);
+    let mut panes = column().relative().size_full().min_h_0().child(with_folders);
 
     // On a phone a swipe sideways over the list goes to the tab beside the
     // one in front; over a page above it the navigator takes the swipe to

@@ -8,8 +8,8 @@
 //! owns the focus for the dialog's whole life: Up and Down move the selection
 //! in the list without ever giving it focus.
 
-use gpui_adaptive::prim::{column, row, Scrolls as _};
-use gpui_adaptive::{ActiveColors as _, FieldEvent, FieldKey, Purpose, Sheet, TextField, TextFieldState};
+use fiber::prim::{column, row, Scrolls as _};
+use fiber::{ActiveColors as _, FieldEvent, FieldKey, Purpose, Sheet, TextField, TextFieldState};
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;
@@ -185,7 +185,7 @@ impl Switcher {
                 }
             });
             let search = view.read(cx).search.clone();
-            let options = gpui_adaptive::SheetOptions {
+            let options = fiber::SheetOptions {
                 width: Some(gpui_kit::rems(32.5)),
                 no_close_button: true,
                 ..Default::default()

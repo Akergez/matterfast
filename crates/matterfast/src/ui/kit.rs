@@ -3,22 +3,22 @@
 //!
 //! Nothing here holds state or knows what a channel is. These exist so that
 //! the same thing looks the same in the sidebar, the feed and the inbox
-//! without three copies of how. They are the design system's (gpui-adaptive)
+//! without three copies of how. They are the design system's (fiber)
 //! parts with what Mattermost calls things.
 
 use std::rc::Rc;
 
-use gpui_adaptive::prim::{row, tooltip};
-use gpui_adaptive::{ActiveColors as _, Command, Count, Empty, Icon, Text, Tone};
+use fiber::prim::{row, tooltip};
+use fiber::{ActiveColors as _, Command, Count, Empty, Icon, Text, Tone};
 use gpui_kit::prelude::*;
-use gpui_kit::{div, px, rems, AnyElement, App, Div, ElementId, FontWeight, Hsla, SharedString};
+use gpui_kit::{div, rems, AnyElement, App, Div, ElementId, Hsla, SharedString};
 use mattermost_api::models::Presence;
 
 use super::Ui;
 
 /// The full icon catalogue. The component library's own enum only carries the
 /// hundred icons its own widgets use.
-pub use gpui_adaptive::Lucide;
+pub use fiber::Lucide;
 
 /// What colour a presence is drawn in.
 pub fn presence_color(presence: Presence, cx: &App) -> Hsla {
@@ -42,12 +42,12 @@ pub fn presence_label(presence: Presence) -> &'static str {
 }
 
 /// The design system's presence for Mattermost's.
-fn presence_of(presence: Presence) -> gpui_adaptive::Presence {
+fn presence_of(presence: Presence) -> fiber::Presence {
     match presence {
-        Presence::Online => gpui_adaptive::Presence::Online,
-        Presence::Away => gpui_adaptive::Presence::Away,
-        Presence::Dnd => gpui_adaptive::Presence::Busy,
-        _ => gpui_adaptive::Presence::Offline,
+        Presence::Online => fiber::Presence::Online,
+        Presence::Away => fiber::Presence::Away,
+        Presence::Dnd => fiber::Presence::Busy,
+        _ => fiber::Presence::Offline,
     }
 }
 
@@ -66,8 +66,8 @@ pub fn initials(name: &str) -> SharedString {
 /// The face of `user_id`, at `size` pixels: the picture when it has
 /// arrived, their initials until then. Asking for the picture is what
 /// starts it downloading.
-fn face(ui: &Rc<Ui>, user_id: &str, name: &str, size: f32) -> gpui_adaptive::Avatar {
-    let face = gpui_adaptive::Avatar::new(
+fn face(ui: &Rc<Ui>, user_id: &str, name: &str, size: f32) -> fiber::Avatar {
+    let face = fiber::Avatar::new(
         SharedString::from(format!("avatar-{user_id}")),
         initials(name),
     )
@@ -107,7 +107,7 @@ pub fn mention_badge(count: i64, urgent: bool, _: &App) -> AnyElement {
 
 /// Unread without a mention is a dot.
 pub fn unread_dot(cx: &App) -> AnyElement {
-    gpui_adaptive::prim::unread_mark(cx)
+    fiber::prim::unread_mark(cx)
 }
 
 /// A small tag such as URGENT, in the colour of what it warns about.
@@ -125,7 +125,7 @@ pub fn tag(text: &'static str, tone: Tone, cx: &App) -> AnyElement {
 /// A command shown as an icon with its label in the tooltip: the shape
 /// nearly every toolbar button in the window has. Give it its work with
 /// `on_trigger` and place it with `as_icon_button`, or put it behind a
-/// [`gpui_adaptive::Menu`] or a [`gpui_adaptive::Popup`].
+/// [`fiber::Menu`] or a [`fiber::Popup`].
 pub fn icon_button(
     id: impl Into<ElementId>,
     icon: impl Into<Icon>,
@@ -144,26 +144,10 @@ pub fn empty_state(
     Empty::new(icon, title).body(description).into_any_element()
 }
 
-/// A rule with a label in the middle of it: the day, or "New messages",
-/// in the colour of `tone` or quiet without one.
+/// A centred Material 3 tonal pill for feed sections: the day, "New messages",
+/// or a thread's reply count.
 pub fn labelled_rule(label: impl Into<SharedString>, tone: Option<Tone>, cx: &App) -> AnyElement {
-    let colors = cx.colors();
-    let color = tone.map_or(colors.border, |tone| colors.tone(tone));
-    let line = || div().flex_1().h(px(1.)).bg(color.opacity(0.35));
-    let label = div()
-        .flex_none()
-        .text_xs()
-        .font_weight(FontWeight::MEDIUM)
-        .text_color(tone.map_or(colors.muted, |tone| colors.tone(tone)))
-        .child(label.into());
-    row()
-        .w_full()
-        .gap_2()
-        .py_1()
-        .child(line())
-        .child(label)
-        .child(line())
-        .into_any_element()
+    fiber::prim::feed_divider(label, tone, cx)
 }
 
 /// Text that explains itself on hover.

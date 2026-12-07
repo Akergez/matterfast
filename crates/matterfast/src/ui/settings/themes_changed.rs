@@ -1,4 +1,4 @@
-use gpui_adaptive::theme::ThemeMode;
+use fiber::theme::ThemeMode;
 use gpui_kit::{Context, Window};
 
 use super::dialog::Settings;

@@ -8,8 +8,8 @@
 //!
 //! The same surface shows a playing video when it is asked to fill the window.
 
-use gpui_adaptive::prim::row;
-use gpui_adaptive::ActiveColors as _;
+use fiber::prim::row;
+use fiber::ActiveColors as _;
 use std::rc::Rc;
 use std::sync::Arc;
 

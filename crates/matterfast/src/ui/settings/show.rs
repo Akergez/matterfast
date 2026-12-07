@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use gpui_adaptive::{Sheet, SheetOptions};
+use fiber::{Sheet, SheetOptions};
 use gpui_kit::{rems, App, AppContext};
 
 use super::dialog::Settings;

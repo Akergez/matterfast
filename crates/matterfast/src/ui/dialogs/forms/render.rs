@@ -1,4 +1,4 @@
-use gpui_adaptive::{prim, ActiveColors as _, Command, Menu, TextField, Toggle};
+use fiber::{prim, ActiveColors as _, Command, Menu, TextField, Toggle};
 use gpui_kit::prelude::*;
 use gpui_kit::{div, Context, Window};
 

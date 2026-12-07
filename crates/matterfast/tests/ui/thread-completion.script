@@ -6,12 +6,12 @@
 # boxes keep their lists apart: typing in one closes the other's.
 wait:2500
 expect:channel=Development
-move:450,481
+move:530,370
 wait:300
-click:460,481
+click:530,370
 wait:1500
 expect:completing=no
-click:1100,808
+click:1100,798
 wait:400
 type:@le
 wait:800
@@ -20,7 +20,10 @@ key:enter
 wait:800
 expect:completing=no
 expect:reply=@lena
-click:660,808
+# Dismiss the offline demo snackbar if it covers the chat composer, then focus it.
+click:892,762
+wait:300
+click:660,802
 wait:400
 type:@mi
 wait:800

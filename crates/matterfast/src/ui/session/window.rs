@@ -88,7 +88,7 @@ impl Ui {
     pub fn toast(&self, message: &str, cx: &mut App) {
         let message = message.to_string();
         self.window.update(cx, move |window, cx| {
-            gpui_adaptive::Notice::new(message.clone()).push(window, cx);
+            fiber::Notice::new(message.clone()).push(window, cx);
         });
     }
 

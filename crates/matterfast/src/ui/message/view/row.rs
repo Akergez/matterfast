@@ -1,6 +1,5 @@
-use gpui_adaptive::Tone;
-use gpui_adaptive::prim;
-use gpui_adaptive::ActiveColors as _;
+use fiber::{ActiveColors as _, ActiveScale as _, Tone};
+use fiber::prim;
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;
@@ -152,6 +151,7 @@ pub fn row(
     // just noise.
 
     let colors = cx.colors();
+    let scale = cx.scale();
     let leading: AnyElement = if options.grouped {
         // Keep the text aligned with the messages above it.
         div().w(px(40.)).flex_none().into_any_element()
@@ -178,39 +178,52 @@ pub fn row(
     };
 
     // Only the row under the pointer has the bar: see `Ui::hovered_post`.
-    let hovered = ui.hovered_post.borrow().as_deref() == Some(post.id.as_str());
+    // Skip building the action bar while scrolling so scroll frames stay fast.
+    let scrolling = ui
+        .last_scroll
+        .get()
+        .is_some_and(|t| t.elapsed() < std::time::Duration::from_millis(120));
+    let hovered = !scrolling && ui.hovered_post.borrow().as_deref() == Some(post.id.as_str());
     let actions = hovered
         .then(|| hover_actions(ui, post, options.show_thread_footer, mine, saved, cx));
     drop(st);
 
+    let touch = fiber::input_mode(cx) == fiber::InputMode::Touch || crate::ui::script::playing();
     prim::row()
         .id(ElementId::Name(format!("post-{}", post.id).into()))
         .group("message")
         .relative()
         .w_full()
         .items_start()
-        .gap_2p5()
-        .px_3()
-        .py_0p5()
-        .when(!options.grouped, |row| row.mt_2())
-        .rounded_md()
+        .gap(scale.space_m)
+        .px(scale.space_m)
+        .when(!options.grouped, |row| row.py(scale.space_s))
+        .when(options.grouped, |row| row.py(scale.space_xs))
+        .rounded(scale.radius_container)
         .hover(|style| style.bg(colors.hover))
         .when(options.highlight, |row| row.bg(colors.hover))
         // An unconfirmed send stays dimmed until the server echoes it back.
         .when(post.is_pending(), |row| row.opacity(0.55))
-        // First, so that it lies under what the row holds.
-        .when(!post.is_pending(), |row| {
+        // First, so that it lies under what the row holds; only needed on touch.
+        .when(touch && !post.is_pending(), |row| {
             row.child(long_press_area(ui, &post.id, options.show_thread_footer))
         })
         .child(frame_log::timed("avatar", leading))
         .child(content)
         // The toolkit reports this for a row that scrolls under a pointer
-        // that is not moving, too.
+        // that is not moving, too. Ignore hover churn while scrolling.
         .on_hover({
             let ui = ui.clone();
             let post_id = post.id.clone();
             move |hovered, _, cx| {
-                if !*hovered || ui.hovered_post.borrow().as_deref() == Some(post_id.as_str()) {
+                let scrolling = ui
+                    .last_scroll
+                    .get()
+                    .is_some_and(|t| t.elapsed() < std::time::Duration::from_millis(120));
+                if scrolling
+                    || !*hovered
+                    || ui.hovered_post.borrow().as_deref() == Some(post_id.as_str())
+                {
                     return;
                 }
                 ui.hovered_post.replace(Some(post_id.clone()));
